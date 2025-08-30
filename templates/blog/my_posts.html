@@ -1,0 +1,201 @@
+<!-- templates/blog/my_posts.html -->
+{% extends 'base.html' %}
+
+{% block title %}My Posts - My Blog{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">My Posts</h1>
+            <p class="text-gray-600 mt-1">Manage your published and draft posts</p>
+        </div>
+        <a href="{% url 'blog:create_post' %}"
+           class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>Create New Post</span>
+        </a>
+    </div>
+
+    {% if posts %}
+        <!-- Posts Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for post in posts %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300">
+                    <!-- Post Header -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            {% if post.category %}
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+                                    {{ post.category.name }}
+                                </span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                    No Category
+                                </span>
+                            {% endif %}
+
+                            <!-- Status Badge -->
+                            {% if post.status == 'published' %}
+                                <span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full flex items-center">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full mr-1"></div>
+                                    Published
+                                </span>
+                            {% elif post.status == 'draft' %}
+                                <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full flex items-center">
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full mr-1"></div>
+                                    Draft
+                                </span>
+                            {% else %}
+                                <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs font-medium rounded-full flex items-center">
+                                    <div class="w-2 h-2 bg-gray-400 rounded-full mr-1"></div>
+                                    {{ post.status|capfirst }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Post Title -->
+                        <h2 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2">
+                            {% if post.status == 'published' %}
+                                <a href="{% url 'blog:post_detail' post.slug %}" class="hover:text-blue-600 transition duration-200">
+                                    {{ post.title }}
+                                </a>
+                            {% else %}
+                                {{ post.title }}
+                            {% endif %}
+                        </h2>
+
+                        <!-- Post Excerpt -->
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-3">
+                            {{ post.content|truncatewords:20 }}
+                        </p>
+
+                        <!-- Post Meta -->
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    {{ post.created_at|date:"M d, Y" }}
+                                </span>
+                                {% if post.updated_at != post.created_at %}
+                                    <span class="text-xs text-gray-400">
+                                        Updated {{ post.updated_at|date:"M d" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                            <div class="flex space-x-2">
+                                <a href="{% url 'blog:edit_post' post.slug %}"
+                                   class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center space-x-1 transition duration-200">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    <span>Edit</span>
+                                </a>
+
+                                {% if post.status == 'published' %}
+                                    <a href="{% url 'blog:post_detail' post.slug %}"
+                                       class="text-green-600 hover:text-green-800 font-medium text-sm flex items-center space-x-1 transition duration-200">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                        <span>View</span>
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                            <!-- Comments count (if available) -->
+                            {% if post.comments.count > 0 %}
+                                <span class="text-xs text-gray-500 flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    {{ post.comments.count }} comment{{ post.comments.count|pluralize }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination (if needed) -->
+        {% comment %}
+        {% if is_paginated %}
+            <div class="flex justify-center items-center space-x-2 mt-8">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">
+                        First
+                    </a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span class="px-4 py-2 text-sm font-medium text-gray-900 bg-blue-50 border border-blue-200 rounded">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50">
+                        Next
+                    </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">
+                        Last
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% endcomment %}
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-12">
+            <div class="mx-auto h-24 w-24 text-gray-400 mb-4">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-full h-full">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No posts yet</h3>
+            <p class="text-gray-600 mb-6">You haven't created any posts yet. Start writing your first post to share your thoughts with the world!</p>
+            <div class="space-y-3">
+                <a href="{% url 'blog:create_post' %}"
+                   class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 transition duration-200">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Create Your First Post
+                </a>
+                <div class="text-sm text-gray-500">
+                    <p>or <a href="{% url 'blog:home' %}" class="text-blue-600 hover:text-blue-800 font-medium">browse other posts</a></p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
